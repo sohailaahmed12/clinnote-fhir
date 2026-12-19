@@ -24,12 +24,12 @@ Files: `app/serving/*`, `benchmarks/*`, `tests/test_serving.py`
 7. [ ] One chart + one table for the slides
 
 ## Alyaa - Streaming & Human-in-the-Loop
-Files: `app/stream_hitl/*`, `ui/index.html`, `tests/test_stream_hitl.py`
+Files: `app/stream_hitl/*`, `ui/index.html` (polish only), `tests/test_stream_hitl.py`
 1. [ ] `incremental.py`: emit each item as soon as its JSON closes
 2. [ ] `risk_rules.py`: which fields need review and why
 3. [ ] `hitl.py`: pause, resume, timeout, cancel
 4. [ ] SSE endpoint events as in `CONTRACTS.md`
-5. [ ] UI: live cards, highlighted review cards, Approve / Edit / Reject, Cancel
+5. [x] UI: DONE as the integrated page `ui/index.html` (live cards, review cards, Approve / Edit / Reject, Cancel, stats, batch test). Alyaa: polish and test it once your parser and review code work
 6. [ ] Decide how an edit is applied (patch vs regenerate) and explain why
 7. [ ] Measure: time to first field shown, and review time per note
 

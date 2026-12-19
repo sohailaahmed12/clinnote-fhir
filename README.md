@@ -20,12 +20,12 @@ note -> serving (quantized model) -> schema (constrained JSON) -> stream_hitl (l
 
 ## Quick start (works today with the mock engine)
 ```
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env
+cp .env.example .env        # Windows: copy .env.example .env
 uvicorn app.main:app --reload
 ```
-Open `ui/index.html` in a browser.
+Open http://127.0.0.1:8000 in a browser (the server serves the UI).
 
 ## Working in parallel
 Each member codes against the contracts in `docs/CONTRACTS.md`.

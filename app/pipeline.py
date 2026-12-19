@@ -93,7 +93,7 @@ async def extract_stream(note: str) -> AsyncIterator[dict]:
         }
     except Exception as e:  # validation failure, engine failure, ...
         finished = True
-        yield {"type": "error", "message": str(e)}
+        yield {"type": "error", "message": f"{type(e).__name__}: {e}"}
     finally:
         # Client closed the page or pressed Cancel: stop the model so GPU time is freed.
         if not finished:
