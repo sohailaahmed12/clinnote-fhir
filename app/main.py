@@ -1,10 +1,14 @@
 """FastAPI entry point. Wires the three modules together. (Shared: all members)"""
 import json
+from pathlib import Path
+
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sse_starlette.sse import EventSourceResponse
 from pydantic import BaseModel
 
+from app import config
 from app.pipeline import extract_stream, extract_batch, submit_review
 
 app = FastAPI(title="ClinNote-FHIR")
@@ -22,6 +26,25 @@ class BatchRequest(BaseModel):
 class ReviewDecision(BaseModel):
     action: str  # "approve" | "edit" | "reject"
     edited_value: dict | None = None
+
+
+UI_FILE = Path(__file__).resolve().parent.parent / "ui" / "index.html"
+
+
+@app.get("/")
+def home():
+    return FileResponse(UI_FILE)
+
+
+@app.get("/info")
+def info():
+    return {
+        "engine": config.ENGINE,
+        "model": config.MODEL_NAME or "mock",
+        "quantization": config.QUANTIZATION,
+        "max_batch": config.MAX_BATCH,
+        "confidence_threshold": config.CONFIDENCE_THRESHOLD,
+    }
 
 
 @app.get("/health")

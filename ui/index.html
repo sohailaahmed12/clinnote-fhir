@@ -2,26 +2,307 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ClinNote-FHIR</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
-  textarea { width: 100%; height: 160px; }
-  .item { border: 1px solid #ccc; border-radius: 8px; padding: .5rem .75rem; margin: .5rem 0; }
-  .review { border-color: #d97706; background: #fffbeb; }
+  :root {
+    --bg:#f7f7f5; --card:#ffffff; --text:#1f2328; --muted:#667085; --line:#e2e4e8;
+    --accent:#0f6e56; --warn-bg:#fff7e6; --warn-line:#d97706; --bad:#b42318; --ok:#067647;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16181a; --card:#1f2225; --text:#e8eaed; --muted:#9aa3ad; --line:#30353a;
+            --accent:#3ecf9f; --warn-bg:#2b2412; --warn-line:#e3a008; --bad:#f97066; --ok:#47cd89; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:1.5rem 1rem 4rem; }
+  h1 { font-size:1.5rem; margin:0 0 .25rem; }
+  h2 { font-size:1rem; margin:0 0 .6rem; }
+  .sub { color:var(--muted); margin:0 0 1rem; }
+  .chips { display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:1.25rem; }
+  .chip { border:1px solid var(--line); background:var(--card); border-radius:999px; padding:.15rem .7rem; font-size:.8rem; color:var(--muted); }
+  .chip b { color:var(--text); font-weight:600; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:1rem; margin-bottom:1rem; }
+  textarea { width:100%; height:130px; padding:.6rem; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--text); font:inherit; resize:vertical; }
+  select, input[type=number], input[type=text] { padding:.4rem .5rem; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--text); font:inherit; }
+  button { padding:.45rem .9rem; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--text); font:inherit; cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.good { border-color:var(--ok); color:var(--ok); }
+  button.bad { border-color:var(--bad); color:var(--bad); }
+  button:disabled { opacity:.5; cursor:default; }
+  .row { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin-top:.6rem; }
+  .status { color:var(--muted); font-size:.9rem; margin-top:.5rem; min-height:1.3em; }
+  .status.err { color:var(--bad); }
+  .cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1rem; }
+  .col h3 { font-size:.85rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:0 0 .5rem; }
+  .item { border:1px solid var(--line); border-radius:10px; padding:.6rem .75rem; margin-bottom:.6rem; background:var(--card); animation:pop .25s ease-out; }
+  @keyframes pop { from { opacity:0; transform:translateY(4px);} to { opacity:1; transform:none; } }
+  .item.review { background:var(--warn-bg); border-color:var(--warn-line); }
+  .item.rejected { opacity:.55; text-decoration:line-through; }
+  .item .title { font-weight:600; }
+  .item .meta { color:var(--muted); font-size:.82rem; }
+  .item .span { font-size:.85rem; margin:.3rem 0; font-style:italic; color:var(--muted); }
+  .badge { display:inline-block; font-size:.7rem; padding:.05rem .45rem; border-radius:999px; border:1px solid var(--line); margin-left:.4rem; vertical-align:middle; }
+  .badge.rev { border-color:var(--ok); color:var(--ok); }
+  .badge.auto { color:var(--muted); }
+  .conf { height:5px; border-radius:3px; background:var(--line); margin-top:.35rem; overflow:hidden; }
+  .conf > i { display:block; height:100%; background:var(--accent); }
+  .conf.low > i { background:var(--warn-line); }
+  .reason { font-size:.85rem; color:var(--warn-line); font-weight:600; margin-bottom:.3rem; }
+  .editform { display:grid; grid-template-columns:auto 1fr; gap:.3rem .5rem; margin:.5rem 0; align-items:center; font-size:.85rem; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.6rem; }
+  .stat { border:1px solid var(--line); border-radius:10px; padding:.5rem .7rem; }
+  .stat b { display:block; font-size:1.2rem; }
+  .stat span { color:var(--muted); font-size:.8rem; }
+  pre { overflow:auto; max-height:320px; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:.6rem; font-size:.8rem; }
+  .owners { color:var(--muted); font-size:.78rem; font-weight:400; }
 </style>
 </head>
 <body>
-<h1>ClinNote-FHIR</h1>
-<textarea id="note" placeholder="Paste a clinical note"></textarea>
-<p><button id="go">Extract</button> <button id="cancel">Cancel</button></p>
-<div id="out"></div>
+<main>
+  <h1>ClinNote-FHIR</h1>
+  <p class="sub">Clinical note in, validated FHIR out. The model fills the form; a clinician checks only the risky fields.</p>
+  <div class="chips" id="chips"><span class="chip">connecting to backend...</span></div>
+
+  <section class="panel">
+    <h2>1. Clinical note <span class="owners">(synthetic data only)</span></h2>
+    <select id="sample"></select>
+    <textarea id="note" placeholder="Paste a clinical note or pick a sample above"></textarea>
+    <div class="row">
+      <button class="primary" id="go">Extract live</button>
+      <button id="cancel" disabled>Cancel</button>
+      <button id="clear">Clear</button>
+    </div>
+    <div class="status" id="status"></div>
+  </section>
+
+  <section class="panel">
+    <h2>2. Live extraction <span class="owners">schema-enforced fields (Sohaila), streamed as they arrive and paused for review (Alyaa)</span></h2>
+    <div class="cols">
+      <div class="col"><h3>Conditions</h3><div id="list-conditions"></div></div>
+      <div class="col"><h3>Medications</h3><div id="list-medications"></div></div>
+      <div class="col"><h3>Allergies</h3><div id="list-allergies"></div></div>
+    </div>
+  </section>
+
+  <section class="panel" id="resultPanel" hidden>
+    <h2>3. Result</h2>
+    <div class="stats" id="stats"></div>
+    <details style="margin-top:.8rem"><summary>FHIR bundle</summary><pre id="bundle"></pre></details>
+    <div class="row"><button id="download">Download bundle (.json)</button></div>
+  </section>
+
+  <section class="panel">
+    <h2>Throughput test <span class="owners">quantized model serving many notes at once (Yomna)</span></h2>
+    <div class="row" style="margin-top:0">
+      <label>Notes <input type="number" id="batchN" value="24" min="1" max="500" style="width:6rem"></label>
+      <button id="runBatch">Run batch</button>
+    </div>
+    <div class="status" id="batchStatus"></div>
+    <div class="stats" id="batchStats" style="margin-top:.6rem"></div>
+  </section>
+</main>
+
 <script>
-// Owner: Alyaa
-// TODO[Alyaa]: POST /extract/stream and read the SSE events (fetch + ReadableStream, since EventSource is GET-only)
-// TODO[Alyaa]: on "field" event -> append a card to #out as it arrives
-// TODO[Alyaa]: on "review_required" -> highlight the card, show Approve / Edit / Reject, POST /review/{session_id}
-// TODO[Alyaa]: on "done" -> show the final FHIR bundle; on "error" -> show message
-// TODO[Alyaa]: Cancel button aborts the fetch (AbortController)
+const API = location.protocol.startsWith("http") ? location.origin : "http://127.0.0.1:8000";
+const KINDS = ["conditions", "medications", "allergies"];
+const SAMPLES = {
+  "Sample 1: chest pain, diabetes": "58-year-old male admitted with chest pain. Known type 2 diabetes, on metformin 500 mg BID. Allergic to penicillin (rash). Troponin negative. Discharged home in stable condition.",
+  "Sample 2: pneumonia": "32-year-old female, 3 days of cough and fever. Diagnosed with community acquired pneumonia. Started amoxicillin 500 mg TID for 7 days. No known drug allergies.",
+  "Sample 3: hypertension, AF": "70-year-old with hypertension and atrial fibrillation. Continue warfarin 5 mg daily and amlodipine 5 mg daily. Reports sulfa allergy (hives). INR to be rechecked next week."
+};
+const $ = id => document.getElementById(id);
+let abortCtl = null, sessionId = null, pendingCard = null, lastBundle = null, threshold = 0.85;
+
+/* ---------- small helpers ---------- */
+function el(tag, props = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") n.className = v; else if (k === "text") n.textContent = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+  }
+  kids.flat().forEach(c => c != null && n.append(c));
+  return n;
+}
+function setStatus(msg, err = false) { const s = $("status"); s.textContent = msg; s.className = "status" + (err ? " err" : ""); }
+function stat(label, value) { return el("div", { class: "stat" }, el("b", { text: String(value) }), el("span", { text: label })); }
+function secs(x) { return x == null ? "n/a" : x.toFixed(2) + " s"; }
+
+/* ---------- SSE over fetch (EventSource cannot POST) ---------- */
+function makeSSEParser(onEvent) {
+  let buf = "";
+  return chunk => {
+    buf = (buf + chunk).replace(/\r\n/g, "\n");
+    let i;
+    while ((i = buf.indexOf("\n\n")) >= 0) {
+      const block = buf.slice(0, i); buf = buf.slice(i + 2);
+      const data = block.split("\n").filter(l => l.startsWith("data:")).map(l => l.slice(5).trimStart()).join("\n");
+      if (data) onEvent(JSON.parse(data));
+    }
+  };
+}
+
+/* ---------- cards ---------- */
+function detailsLine(kind, item) {
+  if (kind === "medications") return [item.dose, item.frequency].filter(Boolean).join(" · ");
+  if (kind === "allergies") return item.reaction ? "reaction: " + item.reaction : "";
+  return item.clinical_status ? "status: " + item.clinical_status : "";
+}
+function baseCard(kind, item, cls) {
+  const code = item.code || {};
+  const sys = (code.system || "").includes("snomed") ? "SNOMED" : (code.system || "").includes("rxnorm") ? "RxNorm" : "code";
+  const conf = Math.max(0, Math.min(1, item.confidence ?? 0));
+  return el("div", { class: "item " + (cls || "") },
+    el("div", { class: "title" }, code.display || "(no name)"),
+    el("div", { class: "meta", text: `${sys} ${code.code || ""}${detailsLine(kind, item) ? " · " + detailsLine(kind, item) : ""}` }),
+    el("div", { class: "span", text: item.source_span ? "\u201C" + item.source_span + "\u201D" : "" }),
+    el("div", { class: "conf" + (conf < threshold ? " low" : ""), title: "confidence " + conf.toFixed(2) }, el("i", { style: `width:${conf * 100}%` })),
+  );
+}
+function finalCard(kind, item, reviewed) {
+  const c = baseCard(kind, item);
+  c.firstChild.append(el("span", { class: "badge " + (reviewed ? "rev" : "auto"), text: reviewed ? "clinician-reviewed" : "auto-accepted" }));
+  return c;
+}
+const EDIT_FIELDS = {
+  conditions: [["display", "Name"], ["clinical_status", "Status", ["active", "resolved", "inactive"]]],
+  medications: [["display", "Name"], ["dose", "Dose"], ["frequency", "Frequency"]],
+  allergies: [["display", "Name"], ["reaction", "Reaction"]],
+};
+function reviewCard(kind, item, reason, sid) {
+  const card = baseCard(kind, item, "review");
+  card.prepend(el("div", { class: "reason", text: "Needs your review: " + reason }));
+  const actions = el("div", { class: "row" });
+  const form = el("div", { class: "editform", hidden: "" });
+  const inputs = {};
+  for (const [key, label, opts] of EDIT_FIELDS[kind]) {
+    const cur = key === "display" ? (item.code || {}).display : item[key];
+    const inp = opts ? el("select", {}, opts.map(o => el("option", { value: o, text: o }))) : el("input", { type: "text" });
+    inp.value = cur ?? ""; inputs[key] = inp;
+    form.append(el("label", { text: label }), inp);
+  }
+  const send = async (action, edited) => {
+    actions.querySelectorAll("button").forEach(b => b.disabled = true);
+    try {
+      const r = await fetch(`${API}/review/${sid}`, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, edited_value: edited || null }) });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      actions.replaceChildren(el("span", { class: "meta", text: "Sent: " + action + ". Continuing..." }));
+    } catch (e) {
+      setStatus("Could not send your decision: " + e.message, true);
+      actions.querySelectorAll("button").forEach(b => b.disabled = false);
+    }
+  };
+  const editBtn = el("button", { text: "Edit" });
+  const saveBtn = el("button", { class: "good", text: "Save edit", hidden: "" });
+  editBtn.onclick = () => { form.hidden = false; saveBtn.hidden = false; editBtn.hidden = true; };
+  saveBtn.onclick = () => {
+    const edited = {};
+    for (const [key] of EDIT_FIELDS[kind]) {
+      const v = inputs[key].value.trim();
+      if (key === "display") edited.code = { ...(item.code || {}), display: v };
+      else edited[key] = v || null;
+    }
+    send("edit", edited);
+  };
+  actions.append(el("button", { class: "good", text: "Approve", onclick: () => send("approve") }), editBtn, saveBtn,
+                 el("button", { class: "bad", text: "Reject", onclick: () => send("reject") }));
+  card.append(form, actions);
+  return card;
+}
+
+/* ---------- event handling ---------- */
+function resetOutput() {
+  KINDS.forEach(k => $("list-" + k).replaceChildren());
+  $("resultPanel").hidden = true; pendingCard = null; lastBundle = null;
+}
+function handleEvent(ev) {
+  switch (ev.type) {
+    case "started": sessionId = ev.session_id; setStatus("Model is reading the note..."); break;
+    case "field": {
+      const card = finalCard(ev.kind, ev.item, ev.reviewed);
+      if (pendingCard) { pendingCard.replaceWith(card); pendingCard = null; } else $("list-" + ev.kind).append(card);
+      break;
+    }
+    case "review_required":
+      pendingCard = reviewCard(ev.kind, ev.item, ev.reason, ev.session_id);
+      $("list-" + ev.kind).append(pendingCard);
+      setStatus("Paused: waiting for the clinician's decision.");
+      break;
+    case "item_rejected":
+      if (pendingCard) { pendingCard.className = "item rejected"; pendingCard.querySelectorAll(".row,.editform,.reason").forEach(n => n.remove()); pendingCard = null; }
+      break;
+    case "done": showResult(ev); setStatus("Done."); break;
+    case "error": setStatus("Error: " + ev.message, true); break;
+  }
+}
+function showResult(ev) {
+  lastBundle = ev.bundle;
+  const s = ev.stats || {};
+  $("stats").replaceChildren(stat("time to first field", secs(s.time_to_first_field_s)), stat("total time", secs(s.total_s)),
+    stat("items sent for review", s.reviews ?? 0), stat("time waiting on clinician", secs(s.review_wait_s)));
+  $("bundle").textContent = JSON.stringify(ev.bundle, null, 2);
+  $("resultPanel").hidden = false;
+}
+
+/* ---------- actions ---------- */
+async function extractLive() {
+  const note = $("note").value.trim();
+  if (!note) { setStatus("Paste a note first.", true); return; }
+  resetOutput(); setStatus("Connecting...");
+  $("go").disabled = true; $("cancel").disabled = false;
+  abortCtl = new AbortController();
+  const feed = makeSSEParser(handleEvent);
+  try {
+    const res = await fetch(API + "/extract/stream", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ note }), signal: abortCtl.signal });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    for (;;) { const { done, value } = await reader.read(); if (done) break; feed(dec.decode(value, { stream: true })); }
+  } catch (e) {
+    if (e.name === "AbortError") setStatus("Cancelled. The model was told to stop.");
+    else setStatus("Request failed: " + e.message, true);
+  } finally { $("go").disabled = false; $("cancel").disabled = true; abortCtl = null; pendingCard = null; }
+}
+async function runBatch() {
+  const n = Math.max(1, Math.min(500, parseInt($("batchN").value) || 1));
+  const pool = Object.values(SAMPLES), notes = Array.from({ length: n }, (_, i) => pool[i % pool.length]);
+  $("runBatch").disabled = true; $("batchStatus").textContent = `Running ${n} notes...`; $("batchStats").replaceChildren();
+  try {
+    const res = await fetch(API + "/extract/batch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ notes }) });
+    if (!res.ok) throw new Error("HTTP " + res.status + " (is every module implemented yet?)");
+    const out = await res.json(), st = out.stats;
+    const flagged = out.results.reduce((a, r) => a + (r.needs_review ? r.needs_review.length : 0), 0);
+    $("batchStatus").textContent = "Finished.";
+    $("batchStats").replaceChildren(stat("notes per minute", st.notes_per_min ?? "n/a"), stat("total time", secs(st.seconds)),
+      stat("valid outputs", `${st.valid} / ${st.notes}`), stat("items that would need review", flagged));
+  } catch (e) { $("batchStatus").textContent = "Batch failed: " + e.message; }
+  finally { $("runBatch").disabled = false; }
+}
+function downloadBundle() {
+  if (!lastBundle) return;
+  const a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(lastBundle, null, 2)], { type: "application/json" })), download: "fhir-bundle.json" });
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+/* ---------- init ---------- */
+Object.keys(SAMPLES).forEach(k => $("sample").append(el("option", { value: k, text: k })));
+$("sample").onchange = () => { $("note").value = SAMPLES[$("sample").value]; };
+$("note").value = SAMPLES[$("sample").value];
+$("go").onclick = extractLive;
+$("cancel").onclick = () => abortCtl && abortCtl.abort();
+$("clear").onclick = () => { $("note").value = ""; resetOutput(); setStatus(""); };
+$("runBatch").onclick = runBatch;
+$("download").onclick = downloadBundle;
+fetch(API + "/info").then(r => r.json()).then(i => {
+  threshold = i.confidence_threshold ?? threshold;
+  $("chips").replaceChildren(
+    el("span", { class: "chip" }, "Serving: ", el("b", { text: `${i.engine} · ${i.model}` })),
+    el("span", { class: "chip" }, "Quantization: ", el("b", { text: i.engine === "mock" ? "n/a (mock)" : i.quantization })),
+    el("span", { class: "chip" }, "Max batch: ", el("b", { text: i.max_batch })),
+    el("span", { class: "chip" }, "Review below confidence: ", el("b", { text: i.confidence_threshold })),
+    el("span", { class: "chip" }, "Output: ", el("b", { text: "schema-enforced JSON" })));
+}).catch(() => $("chips").replaceChildren(el("span", { class: "chip", text: "backend offline: start uvicorn first" })));
 </script>
 </body>
 </html>
