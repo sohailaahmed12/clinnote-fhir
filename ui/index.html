@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ClinNote-FHIR</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+  textarea { width: 100%; height: 160px; }
+  .item { border: 1px solid #ccc; border-radius: 8px; padding: .5rem .75rem; margin: .5rem 0; }
+  .review { border-color: #d97706; background: #fffbeb; }
+</style>
+</head>
+<body>
+<h1>ClinNote-FHIR</h1>
+<textarea id="note" placeholder="Paste a clinical note"></textarea>
+<p><button id="go">Extract</button> <button id="cancel">Cancel</button></p>
+<div id="out"></div>
+<script>
+// Owner: Alyaa
+// TODO[Alyaa]: POST /extract/stream and read the SSE events (fetch + ReadableStream, since EventSource is GET-only)
+// TODO[Alyaa]: on "field" event -> append a card to #out as it arrives
+// TODO[Alyaa]: on "review_required" -> highlight the card, show Approve / Edit / Reject, POST /review/{session_id}
+// TODO[Alyaa]: on "done" -> show the final FHIR bundle; on "error" -> show message
+// TODO[Alyaa]: Cancel button aborts the fetch (AbortController)
+</script>
+</body>
+</html>

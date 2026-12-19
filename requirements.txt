@@ -1,0 +1,14 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+python-dotenv>=1.0
+sse-starlette>=2.0
+pytest>=8.0
+pytest-asyncio>=0.23
+# --- Yomna: uncomment what you use ---
+# vllm            # needs a CUDA GPU (T4 works with AWQ)
+# autoawq
+# llama-cpp-python  # CPU / no-GPU fallback (GGUF models)
+# --- Sohaila: constrained decoding / FHIR validation ---
+# outlines
+# fhir.resources
