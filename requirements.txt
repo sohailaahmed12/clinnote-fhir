@@ -9,6 +9,5 @@ pytest-asyncio>=0.23
 # vllm            # needs a CUDA GPU (T4 works with AWQ)
 # autoawq
 # llama-cpp-python  # CPU / no-GPU fallback (GGUF models)
-# --- Sohaila: constrained decoding / FHIR validation ---
-# outlines
-# fhir.resources
+fhir.resources>=8.0
+jsonschema>=4.0

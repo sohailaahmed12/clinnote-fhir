@@ -1,0 +1,35 @@
+{
+  "note_01.txt": {
+    "conditions": [
+      {"code": {"system": "http://snomed.info/sct", "code": "44054006", "display": "Type 2 diabetes mellitus"}, "clinical_status": "active", "source_span": "type 2 diabetes", "confidence": 1.0}
+    ],
+    "medications": [
+      {"code": {"system": "http://www.nlm.nih.gov/research/umls/rxnorm", "code": "6809", "display": "Metformin"}, "dose": "500 mg", "frequency": "BID", "source_span": "metformin 500 mg BID", "confidence": 1.0}
+    ],
+    "allergies": [
+      {"code": {"system": "http://snomed.info/sct", "code": "91936005", "display": "Allergy to penicillin"}, "reaction": "rash", "source_span": "Allergic to penicillin (rash)", "confidence": 1.0}
+    ]
+  },
+  "note_02.txt": {
+    "conditions": [
+      {"code": {"system": "http://snomed.info/sct", "code": "385093006", "display": "Community acquired pneumonia"}, "clinical_status": "active", "source_span": "community acquired pneumonia", "confidence": 1.0}
+    ],
+    "medications": [
+      {"code": {"system": "http://www.nlm.nih.gov/research/umls/rxnorm", "code": "723", "display": "Amoxicillin"}, "dose": "500 mg", "frequency": "TID", "source_span": "amoxicillin 500 mg TID", "confidence": 1.0}
+    ],
+    "allergies": []
+  },
+  "note_03.txt": {
+    "conditions": [
+      {"code": {"system": "http://snomed.info/sct", "code": "38341003", "display": "Hypertensive disorder, systemic arterial"}, "clinical_status": "active", "source_span": "hypertension", "confidence": 1.0},
+      {"code": {"system": "http://snomed.info/sct", "code": "49436004", "display": "Atrial fibrillation"}, "clinical_status": "active", "source_span": "atrial fibrillation", "confidence": 1.0}
+    ],
+    "medications": [
+      {"code": {"system": "http://www.nlm.nih.gov/research/umls/rxnorm", "code": "11289", "display": "Warfarin"}, "dose": "5 mg", "frequency": "daily", "source_span": "warfarin 5 mg daily", "confidence": 1.0},
+      {"code": {"system": "http://www.nlm.nih.gov/research/umls/rxnorm", "code": "17767", "display": "Amlodipine"}, "dose": "5 mg", "frequency": "daily", "source_span": "amlodipine 5 mg daily", "confidence": 1.0}
+    ],
+    "allergies": [
+      {"code": {"system": "http://snomed.info/sct", "code": "91939003", "display": "Allergy to sulfonamide"}, "reaction": "hives", "source_span": "sulfa allergy (hives)", "confidence": 1.0}
+    ]
+  }
+}
