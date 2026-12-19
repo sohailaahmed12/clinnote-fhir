@@ -1,4 +1,39 @@
 {
-  "snomed": {"44054006": "Type 2 diabetes mellitus", "91936005": "Penicillin allergy"},
-  "rxnorm": {"860975": "Metformin 500 MG"}
+  "_note": "Demo subset. Codes checked against HL7 FHIR examples / SNOMED and RxNorm listings. Add rows here to widen coverage.",
+  "conditions": {
+    "system": "http://snomed.info/sct",
+    "codes": {
+      "44054006": "Type 2 diabetes mellitus",
+      "385093006": "Community acquired pneumonia",
+      "38341003": "Hypertensive disorder, systemic arterial",
+      "49436004": "Atrial fibrillation"
+    },
+    "aliases": {
+      "44054006": ["type 2 diabetes", "type ii diabetes", "t2dm", "dm2"],
+      "385093006": ["community acquired pneumonia", "cap"],
+      "38341003": ["hypertension", "high blood pressure", "htn"],
+      "49436004": ["atrial fibrillation", "afib", "af"]
+    }
+  },
+  "medications": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "codes": {
+      "6809": "Metformin",
+      "723": "Amoxicillin",
+      "11289": "Warfarin",
+      "17767": "Amlodipine"
+    },
+    "aliases": {}
+  },
+  "allergies": {
+    "system": "http://snomed.info/sct",
+    "codes": {
+      "91936005": "Allergy to penicillin",
+      "91939003": "Allergy to sulfonamide"
+    },
+    "aliases": {
+      "91936005": ["penicillin allergy", "allergic to penicillin"],
+      "91939003": ["sulfa allergy", "sulfa drugs", "sulfonamide allergy"]
+    }
+  }
 }
