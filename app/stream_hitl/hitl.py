@@ -1,6 +1,20 @@
-"""Pause / resume / cancel. Owner: Alyaa."""
+"""Pause / resume / cancel. Owner: Alyaa.
+
+One ReviewSession belongs to one streaming request. The pipeline calls wait_for_decision() once for
+every risky item, the web endpoint POST /review/{session_id} calls set_decision() when the clinician clicks.
+
+    pipeline                                   clinician (browser)
+    --------                                   -------------------
+    send "review_required" event  ----------->  sees the card
+    await wait_for_decision()  (paused)         clicks Approve / Edit / Reject
+                              <-----------      POST /review/{id} -> set_decision()
+    event is set, decision read, event CLEARED, stream continues
+"""
 import asyncio
+import uuid
 from dataclasses import dataclass, field
+
+ACTIONS = ("approve", "edit", "reject")
 
 
 @dataclass
@@ -14,26 +28,42 @@ _SESSIONS: dict[str, ReviewSession] = {}
 
 
 def create_session() -> ReviewSession:
-    # TODO[Alyaa]: generate an id (uuid4), store in _SESSIONS, return it
-    raise NotImplementedError
+    session = ReviewSession(id=uuid.uuid4().hex)
+    _SESSIONS[session.id] = session
+    return session
+
+
+def _clean(decision) -> dict:
+    """Anything we do not understand becomes a rejection: dropping an item is the safe default."""
+    if not isinstance(decision, dict) or decision.get("action") not in ACTIONS:
+        return {"action": "reject", "reason": "invalid decision"}
+    return decision
 
 
 async def wait_for_decision(session: ReviewSession, timeout: float = 300) -> dict:
-    # TODO[Alyaa]: await session.decision_event with a timeout; on timeout return {"action": "reject"}
-    # TODO[Alyaa]: CLEAR the event and decision before returning: one session handles MANY reviews
-    #   (the pipeline calls this once per risky item)
-    raise NotImplementedError
+    try:
+        await asyncio.wait_for(session.decision_event.wait(), timeout)
+        decision = _clean(session.decision)
+    except asyncio.TimeoutError:
+        decision = {"action": "reject", "reason": "timeout"}   # nobody answered: do NOT keep an unchecked risky item
+    # One session handles MANY reviews, so reset for the next risky item.
+    session.decision_event.clear()
+    session.decision = None
+    return decision
 
 
 def close_session(session: ReviewSession) -> None:
-    # TODO[Alyaa]: remove the session from _SESSIONS (called by the pipeline when the stream ends or is cancelled)
-    raise NotImplementedError
+    """Called when the stream ends or is cancelled. Safe to call twice."""
+    _SESSIONS.pop(session.id, None)
+    session.decision = {"action": "reject", "reason": "session closed"}
+    session.decision_event.set()      # wake anyone still waiting, so no task hangs forever
 
 
-def set_decision(session_id: str, decision: dict) -> None:
-    # TODO[Alyaa]: store decision and set the event so the pipeline continues
-    raise NotImplementedError
-
-# TODO[Alyaa]: an EDIT is currently applied by PATCHING the item in app/pipeline.py (_apply_decision).
-#   Keep that, or change it to regenerate with the correction in the prompt? Explain the choice in the report.
-# NOTE: cancel is handled by the pipeline (it calls engine.cancel when the stream stops early).
+def set_decision(session_id: str, decision: dict) -> bool:
+    """Store the clinician's answer and wake the pipeline. Returns False if the session no longer exists."""
+    session = _SESSIONS.get(session_id)
+    if session is None:
+        return False
+    session.decision = decision
+    session.decision_event.set()
+    return True
