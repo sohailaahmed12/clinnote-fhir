@@ -305,3 +305,24 @@ def test_benchmark_report_builds_chart_and_table(tmp_path, monkeypatch):
     assert (tmp_path / "summary_chart.png").stat().st_size > 5000
     assert "awq4" in (tmp_path / "summary_table.md").read_text()
 
+
+
+# ------------------------------------------------------------------ no schema (schema experiment)
+def test_vllm_no_schema_means_no_constraint(monkeypatch):
+    import sys
+    from types import ModuleType
+    vllm, sp = ModuleType("vllm"), ModuleType("vllm.sampling_params")
+    vllm.SamplingParams = lambda **kw: kw
+    sp.RequestOutputKind = SimpleNamespace(FINAL_ONLY=1, CUMULATIVE=2)
+    monkeypatch.setitem(sys.modules, "vllm", vllm)
+    monkeypatch.setitem(sys.modules, "vllm.sampling_params", sp)
+    eng = VLLMEngine(core=FakeVLLMCore(), tokenizer=FakeTokenizer())
+    params = eng._params_factory(None, False)
+    assert "structured_outputs" not in params and "guided_decoding" not in params
+
+
+async def test_llamacpp_no_schema_means_no_grammar():
+    calls = []
+    eng = LlamaCppEngine(llm=FakeLlama(), grammar_factory=lambda s: calls.append(s))
+    out = await eng.generate_batch(["P0"], None)
+    assert out[0] and calls == []

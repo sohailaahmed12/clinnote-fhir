@@ -54,7 +54,9 @@ class LlamaCppEngine(InferenceEngine):
         from llama_cpp import LlamaGrammar
         return LlamaGrammar.from_json_schema(json.dumps(json_schema))   # schema -> GBNF grammar
 
-    def _grammar(self, json_schema: dict):
+    def _grammar(self, json_schema: dict | None):
+        if json_schema is None:                           # no schema = no grammar (the schema experiment)
+            return None
         key = json.dumps(json_schema, sort_keys=True)
         if key not in self._grammars:                     # building the grammar is slow: do it once
             self._grammars[key] = self._grammar_factory(json_schema)
