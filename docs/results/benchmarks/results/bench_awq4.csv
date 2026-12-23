@@ -1,0 +1,10 @@
+label,engine,model,quantization,prefix_cache,batch_size,repeat,notes,wall_s,notes_per_min,out_tokens,tokens_per_s,ttft_mean_s,ttft_p50_s,valid_rate,peak_gpu_mb,load_s
+awq4,vllm,Qwen/Qwen2.5-3B-Instruct-AWQ,awq,1,1,1,1,47.432,1.3,383,8.1,0.159,0.159,1.0,14003.0,109.8
+awq4,vllm,Qwen/Qwen2.5-3B-Instruct-AWQ,awq,1,1,2,1,47.161,1.3,383,8.1,0.142,0.142,1.0,14003.0,109.8
+awq4,vllm,Qwen/Qwen2.5-3B-Instruct-AWQ,awq,1,1,3,1,47.154,1.3,383,8.1,0.156,0.156,1.0,14003.0,109.8
+awq4,vllm,Qwen/Qwen2.5-3B-Instruct-AWQ,awq,1,8,1,8,122.195,3.9,5119,41.9,0.35,0.374,0.625,14003.0,109.8
+awq4,vllm,Qwen/Qwen2.5-3B-Instruct-AWQ,awq,1,8,2,8,122.191,3.9,5119,41.9,0.348,0.371,0.625,14003.0,109.8
+awq4,vllm,Qwen/Qwen2.5-3B-Instruct-AWQ,awq,1,8,3,8,122.24,3.9,5119,41.9,0.375,0.394,0.625,14003.0,109.8
+awq4,vllm,Qwen/Qwen2.5-3B-Instruct-AWQ,awq,1,32,1,32,128.004,15.0,19967,156.0,0.809,0.963,0.656,14003.0,109.8
+awq4,vllm,Qwen/Qwen2.5-3B-Instruct-AWQ,awq,1,32,2,32,127.791,15.0,19967,156.2,0.735,0.668,0.656,14003.0,109.8
+awq4,vllm,Qwen/Qwen2.5-3B-Instruct-AWQ,awq,1,32,3,32,127.665,15.0,19967,156.4,0.686,0.62,0.656,14003.0,109.8

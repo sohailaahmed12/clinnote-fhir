@@ -1,0 +1,5 @@
+variant,repo,weights_gb
+"3B FP16 (baseline, fits a T4)",Qwen/Qwen2.5-3B-Instruct,6.17
+3B AWQ 4-bit,Qwen/Qwen2.5-3B-Instruct-AWQ,2.69
+7B FP16 (does NOT fit a T4),Qwen/Qwen2.5-7B-Instruct,15.23
+7B AWQ 4-bit (headline model),Qwen/Qwen2.5-7B-Instruct-AWQ,5.57
