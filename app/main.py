@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sse_starlette.sse import EventSourceResponse
@@ -62,7 +62,14 @@ async def extract(req: ExtractRequest):
 
 @app.post("/review/{session_id}")
 async def review(session_id: str, decision: ReviewDecision):
-    await submit_review(session_id, decision.model_dump())
+    accepted = await submit_review(session_id, decision.model_dump())
+
+    if not accepted:
+        raise HTTPException(
+            status_code=404,
+            detail="Review session not found or expired"
+        )
+
     return {"ok": True}
 
 

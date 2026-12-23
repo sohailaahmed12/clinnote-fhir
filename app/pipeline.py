@@ -101,9 +101,9 @@ async def extract_stream(note: str) -> AsyncIterator[dict]:
         close_session(session)
 
 
-async def submit_review(session_id: str, decision: dict) -> None:
-    """Called by POST /review/{session_id}: wakes the paused pipeline."""
-    set_decision(session_id, decision)
+async def submit_review(session_id: str, decision: dict) -> bool:
+    """Submit a clinician decision to an active review session."""
+    return set_decision(session_id, decision)
 
 
 async def extract_batch(notes: list[str]) -> dict:

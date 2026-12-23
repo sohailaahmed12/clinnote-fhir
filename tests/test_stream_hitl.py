@@ -278,6 +278,15 @@ async def test_stats_report_first_field_and_review_wait():
     assert stats["review_wait_s"] >= 0
 
 
+async def test_submit_review_returns_false_for_unknown_session():
+    result = await pipeline.submit_review(
+        "unknown-session",
+        {"action": "approve"}
+    )
+
+    assert result is False    
+
+
 # ------------------------------------------------------------------ real SSE over HTTP
 def _free_port() -> int:
     with socket.socket() as s:
