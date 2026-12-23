@@ -70,6 +70,8 @@ class VLLMEngine(InferenceEngine):
             max_tokens=self.max_tokens,       # also stops a runaway-whitespace loop
             output_kind=RequestOutputKind.FINAL_ONLY if final_only else RequestOutputKind.CUMULATIVE,
         )
+        if json_schema is None:           # no schema = unconstrained (the schema experiment)
+            return SamplingParams(**kwargs)
         try:   # current vLLM (the old guided_decoding field was removed in v0.12)
             from vllm.sampling_params import StructuredOutputsParams
             return SamplingParams(structured_outputs=StructuredOutputsParams(json=json_schema), **kwargs)

@@ -10,7 +10,7 @@ CANNED = {
          "clinical_status": "active", "source_span": "known type 2 diabetes", "confidence": 0.97}
     ],
     "medications": [
-        {"code": {"system": "http://www.nlm.nih.gov/research/umls/rxnorm", "code": "860975", "display": "Metformin 500 MG"},
+        {"code": {"system": "http://www.nlm.nih.gov/research/umls/rxnorm", "code": "6809", "display": "Metformin"},
          "dose": "500 mg", "frequency": "twice daily", "source_span": "metformin 500 mg BID", "confidence": 0.62}
     ],
     "allergies": [
